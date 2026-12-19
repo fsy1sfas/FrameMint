@@ -39,6 +39,7 @@ The CLI uses exactly the same algorithm as the web app:
 | File | Purpose |
 |------|---------|
 | `index.html`, `app.js` | The offline web app (single page, no dependencies). |
+| `slicer.html`, `slicer.js` | Companion **Sprite Sheet Slicer**: cut a sprite sheet into a grid of PNG frames and download a ZIP — also 100% offline. |
 | `framemint.py` | Command-line aligner with the same logic. |
 | `tests/make_demo.py` | Generates 8 synthetic jittered frames + before/after sheets. |
 | `tests/test_web.py` | End-to-end browser test (Playwright + Edge): load, align, ZIP export, preview export. |
