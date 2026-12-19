@@ -59,6 +59,6 @@ The CLI uses exactly the same algorithm as the web app:
 
 ## About / tip
 
-Built by fsy1sfas. Free to use. If it saves you time, an optional tip via the WeChat code in the app is welcome — never required.
+Built by fsy1sfas. Free to use. If it saves you time, optional tips via WeChat or Alipay are welcome — see the QR codes in the app or [pay.html](pay.html). Never required.
 
 MIT License.
