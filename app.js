@@ -1,4 +1,4 @@
-﻿/* FrameMint — align sliced sprite frames by content anchor. No dependencies, no network. */
+/* FrameMint — align sliced sprite frames by content anchor. No dependencies, no network. */
 (() => {
   'use strict';
 
@@ -18,6 +18,7 @@
 
   const els = {
     fileInput: document.getElementById('fileInput'),
+    demoBtn: document.getElementById('demoBtn'),
     loadStatus: document.getElementById('loadStatus'),
     anchorTabs: document.getElementById('anchorTabs'),
     threshold: document.getElementById('threshold'),
@@ -64,6 +65,21 @@
       };
       img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not decode ' + file.name)); };
       img.src = url;
+    });
+  }
+
+  function loadDataUrl(name, dataUrl) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+        resolve({ name, data: ctx.getImageData(0, 0, c.width, c.height), w: c.width, h: c.height });
+      };
+      img.onerror = () => reject(new Error('Could not decode ' + name));
+      img.src = dataUrl;
     });
   }
 
@@ -247,6 +263,29 @@
       els.loadStatus.className = 'status good';
     } catch (err) {
       els.loadStatus.textContent = 'Load failed: ' + err.message;
+      els.loadStatus.className = 'status bad';
+    }
+  });
+
+  els.demoBtn.addEventListener('click', async () => {
+    const demo = Array.isArray(window.FRAMEMINT_DEMO) ? window.FRAMEMINT_DEMO : [];
+    if (!demo.length) { els.loadStatus.textContent = 'Demo data not loaded.'; els.loadStatus.className = 'status bad'; return; }
+    els.loadStatus.textContent = `Loading built-in demo (${demo.length} frames)…`;
+    try {
+      const frames = [];
+      for (const d of demo) {
+        const { data, w, h } = await loadDataUrl(d.name, d.data);
+        frames.push({ name: d.name, w, h, data, bbox: null, anchor: null, offset: { x: 0, y: 0 }, delta: { x: 0, y: 0 } });
+      }
+      frames.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      state.frames = frames;
+      state.selected = 0;
+      syncOffsetSliders();
+      alignAll();
+      els.loadStatus.textContent = `示例已载入：${frames.length} 帧 · 点「Play」查看对齐后效果 · ${frames[0].w}×${frames[0].h}`;
+      els.loadStatus.className = 'status good';
+    } catch (err) {
+      els.loadStatus.textContent = 'Demo failed: ' + err.message;
       els.loadStatus.className = 'status bad';
     }
   });
