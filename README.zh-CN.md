@@ -38,6 +38,7 @@ CLI 与网页版使用同一套算法：
 |------|------|
 | `index.html`、`app.js` | 离线网页版（单页、无第三方依赖）。 |
 | `slicer.html`、`slicer.js` | 配套的**精灵表切图工具**：把精灵表按网格切成单帧 PNG 并打包 ZIP，同样纯离线。 |
+| `gif2frames.html`、`gif2frames.js` | 配套的 **GIF 拆帧工具**：把动图逐帧导出为 PNG（Chromium WebCodecs），纯本地。 |
 | `framemint.py` | 同算法的命令行工具。 |
 | `tests/make_demo.py` | 生成 8 张带抖动的合成帧及前后对比图。 |
 | `tests/test_web.py` | 浏览器端到端测试（Playwright + Edge）：载入、对齐、ZIP 导出、预览导出。 |
