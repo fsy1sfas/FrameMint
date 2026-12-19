@@ -1,0 +1,62 @@
+# FrameMint
+
+**Fix foot-drift and jitter in sliced sprite frames — offline, in your browser.**
+
+When you slice a sprite sheet (or generate animation frames with an image model), the character's feet often sit at a different height in every frame. Played back, the walk cycle bounces or sinks into the floor. FrameMint measures the visible content of each frame, aligns a chosen anchor (bottom-center by default) across the whole set, and exports aligned PNGs on a shared canvas — with no install, no upload, no server.
+
+![Before / after](assets/demo-before-after.gif)
+
+## Try it
+
+1. Open **https://fsy1sfas.github.io/FrameMint/** (GitHub Pages) — or download this repo and open `index.html` in any modern browser.
+2. Pick the PNG frames you already sliced (2+).
+3. Choose an anchor: **Bottom** (feet on the ground line), **Center** (airborne animations), or **Manual** (any point in the content box).
+4. Nudge individual frames with the X/Y offset sliders if needed.
+5. **PNG frames (ZIP)** → aligned PNGs. **Animated preview (HTML)** → a self-contained looping preview.
+
+Everything runs locally in the page. No network requests, no tracking, no build step.
+
+## CLI (for build pipelines)
+
+```bash
+pip install pillow numpy
+python framemint.py raw_frames/ --mode bottom --padding 4 --out aligned/
+```
+
+Options: `--mode bottom|center|top|manual`, `--threshold 0-255` (alpha cut-off), `--padding px`, `--manual RX RY` (anchor as fractions of the content box).
+
+The CLI uses exactly the same algorithm as the web app:
+
+1. Find the content bounding box of each frame (alpha > threshold; or non-white pixels for opaque images).
+2. Pick an anchor on that box (bottom-center = (center x, bottom y + 1)).
+3. Target = shared anchor position on the output canvas (center-x, bottom-padding for `bottom`).
+4. Shift each frame so its anchor lands on the target; export on one canvas.
+
+## Files
+
+| File | Purpose |
+|------|---------|
+| `index.html`, `app.js` | The offline web app (single page, no dependencies). |
+| `framemint.py` | Command-line aligner with the same logic. |
+| `tests/make_demo.py` | Generates 8 synthetic jittered frames + before/after sheets. |
+| `tests/test_web.py` | End-to-end browser test (Playwright + Edge): load, align, ZIP export, preview export. |
+| `assets/` | Demo GIF and before/after PNGs used in this README. |
+
+## How it works (details)
+
+- **Content box** — for RGBA frames, pixels with `alpha > threshold` (default 8) count as content, so soft shadows and anti-aliasing halos can be excluded by raising the threshold. For opaque frames (white background), luminance < 235 is treated as content.
+- **Anchor modes** — `bottom` puts the feet on a common ground line; `center` keeps the content center fixed (useful for jump / fly loops); `top` aligns the top edge; `manual` lets you place the anchor anywhere in the content box.
+- **Shared canvas** — the output canvas is `max(frame width) + 2×padding` by `max(frame height) + 2×padding`, so no frame is clipped after shifting.
+- **Per-frame offsets** — pixels, applied after auto-alignment; allows fixing a single odd frame without re-running anything.
+
+## Limitations / honest notes
+
+- FrameMint aligns **content boxes**, not semantic skeletons. If a frame includes a tall prop (a sword pointing up, a cape flaring), the anchor follows the bounding box — use **Manual** anchor or per-frame offsets, or raise the threshold to drop faint pixels.
+- Transparent frames with very faint pixels (alpha 1–8) are ignored by default; raise/lower the threshold if your art has soft glows.
+- The web app never uploads your images; the tip QR is just a static image.
+
+## About / tip
+
+Built by fsy1sfas. Free to use. If it saves you time, an optional tip via the WeChat code in the app is welcome — never required.
+
+MIT License.

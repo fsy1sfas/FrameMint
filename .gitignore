@@ -1,0 +1,6 @@
+﻿__pycache__/
+*.pyc
+tests/zip-out/
+tests/preview/
+tests/ui*.png
+tests/cli-out/

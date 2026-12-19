@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>FrameMint — frame alignment for sliced sprite sheets</title>
+<style>
+  :root {
+    --bg: #0e1116; --panel: #161b22; --panel2: #1c2330; --line: #2b3442;
+    --text: #e6edf3; --muted: #8b98a9; --accent: #58c4dd; --accent2: #f0b429;
+    --good: #3fb950; --bad: #f85149; --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+  header { padding: 14px 20px 10px; border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 18px; letter-spacing: .3px; }
+  header h1 span { color: var(--accent); }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+  main { flex: 1; display: grid; grid-template-columns: 280px 1fr 320px; gap: 0; min-height: 0; }
+  section.col { padding: 14px; overflow: auto; min-height: 0; }
+  section.col.left { border-right: 1px solid var(--line); }
+  section.col.right { border-left: 1px solid var(--line); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; }
+  .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+  label.field { display: block; margin-bottom: 8px; font-size: 12px; color: var(--muted); }
+  label.field input, label.field select {
+    width: 100%; margin-top: 3px; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit;
+  }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  button {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; padding: 7px 10px; font: inherit; cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #071016; border-color: var(--accent); font-weight: 600; }
+  button.primary:hover { filter: brightness(1.08); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  input[type=number], input[type=text] { width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  canvas { image-rendering: pixelated; display: block; border-radius: 8px; background: #0a0d11; border: 1px solid var(--line); }
+  .slider-row { display: grid; grid-template-columns: 92px 1fr; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 12px; color: var(--muted); }
+  .slider-row output { color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+  .stage { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .stage-header { width: 100%; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; }
+  .stage-header strong { color: var(--text); }
+  .status { min-height: 1.5em; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .status.good { color: var(--good); } .status.bad { color: var(--bad); }
+  .stats { font-variant-numeric: tabular-nums; }
+  .stats div { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed var(--line); font-size: 12px; }
+  .stats div:last-child { border-bottom: 0; }
+  .stats span:last-child { color: var(--text); }
+  .hint { color: var(--muted); font-size: 11px; margin-top: 6px; line-height: 1.45; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+  .tabs button { flex: 1; font-size: 12px; }
+  .tabs button.active { border-color: var(--accent); color: var(--accent); }
+  .support { text-align: center; }
+  .support img { width: 100%; max-width: 240px; border-radius: 8px; border: 1px solid var(--line); display: block; margin: 8px auto; }
+  .support p { color: var(--muted); font-size: 11px; margin: 4px 0 0; }
+  .lead { color: var(--muted); font-size: 12px; line-height: 1.55; }
+  .lead strong { color: var(--text); }
+  @media (max-width: 1050px) {
+    main { grid-template-columns: 1fr; }
+    section.col.left, section.col.right { border: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Frame<span>Mint</span></h1>
+  <p>Fix foot-drift and jitter in sliced sprite frames. 100% local — your images never leave this page.</p>
+</header>
+<main>
+  <section class="col left">
+    <div class="card">
+      <h2>1 · Load frames</h2>
+      <label class="field">Sliced-frame PNGs
+        <input id="fileInput" type="file" accept="image/png,image/*" multiple>
+      </label>
+      <p class="hint">Select the frames you already sliced from your sprite sheet (e.g. exported from Aseprite or a grid cutter). 2 or more recommended.</p>
+      <div class="status" id="loadStatus"></div>
+    </div>
+    <div class="card">
+      <h2>2 · Alignment</h2>
+      <div class="tabs" id="anchorTabs">
+        <button data-anchor="bottom" class="active">Bottom</button>
+        <button data-anchor="center">Center</button>
+        <button data-anchor="top">Top</button>
+        <button data-anchor="manual">Manual</button>
+      </div>
+      <label class="field">Content threshold (0–255) — <span id="thresholdOut">8</span>
+        <input id="threshold" type="range" min="0" max="80" value="8" step="1">
+      </label>
+      <p class="hint">Pixels above this alpha (or darker than this luminance for opaque frames) count as character content. Raise it to ignore soft shadows and anti-aliasing halos.</p>
+      <div class="slider-row"><span>Canvas padding</span><output id="padOut">4 px</output></div>
+      <input id="padding" type="range" min="0" max="32" value="4" step="1">
+      <div class="hint">Adds breathing room around the largest frame so shifted copies are never clipped.</div>
+      <div id="manualBox" style="display:none;margin-top:8px">
+        <div class="slider-row"><span>Anchor X</span><output id="manXOut">50%</output></div>
+        <input id="manX" type="range" min="0" max="100" value="50">
+        <div class="slider-row"><span>Anchor Y</span><output id="manYOut">100%</output></div>
+        <input id="manY" type="range" min="0" max="100" value="100">
+      </div>
+      <button id="realign" class="primary" style="width:100%;margin-top:8px">Recompute alignment</button>
+    </div>
+    <div class="card">
+      <h2>3 · Export</h2>
+      <div class="row">
+        <button id="exportPngs">PNG frames (ZIP)</button>
+        <button id="exportPreview">Animated preview (HTML)</button>
+      </div>
+      <div class="hint">Export produces a ZIP of aligned PNGs at the same pixel size. The preview is a self-contained HTML file that loops the aligned frames.</div>
+      <div class="status" id="exportStatus"></div>
+    </div>
+  </section>
+
+  <section class="col">
+    <div class="stage">
+      <div class="stage-header">
+        <strong id="frameLabel">No frames loaded</strong>
+        <span id="frameMeta"></span>
+      </div>
+      <canvas id="preview" width="640" height="360"></canvas>
+      <div class="row" style="width:100%;max-width:640px">
+        <button id="playBtn">▶ Play</button>
+        <button id="prevBtn">◀</button>
+        <button id="nextBtn">▶</button>
+        <label class="field" style="margin:0">FPS
+          <input id="fps" type="number" min="1" max="30" value="10">
+        </label>
+      </div>
+      <div class="stage-header" style="margin-top:4px">
+        <span id="compareLabel">Preview: aligned (drag frames to nudge)</span>
+        <label class="field" style="margin:0;display:flex;gap:6px;align-items:center;width:auto">
+          <input id="showOriginal" type="checkbox" style="width:auto;margin:0"> show original slice
+        </label>
+      </div>
+      <canvas id="compare" width="640" height="360"></canvas>
+    </div>
+  </section>
+
+  <section class="col right">
+    <div class="card">
+      <h2>Why this exists</h2>
+      <p class="lead">AI image generators and quick grid slicers often produce frames whose <strong>character shifts up and down</strong> between each image. The result: your walk cycle bounces, or feet sink into the floor. FrameMint measures each frame's content box, aligns the chosen anchor across every frame, lines the frames up in a shared canvas, and exports clean PNGs.</p>
+    </div>
+    <div class="card">
+      <h2>Per-frame adjustment</h2>
+      <div class="slider-row"><span>X offset</span><output id="offXOut">0</output></div>
+      <input id="offX" type="range" min="-64" max="64" value="0">
+      <div class="slider-row"><span>Y offset</span><output id="offYOut">0</output></div>
+      <input id="offY" type="range" min="-64" max="64" value="0">
+      <div class="hint">Fix individual frames that still look wrong. Offsets are pixels, applied after auto-alignment.</div>
+    </div>
+    <div class="card">
+      <h2>Alignment stats</h2>
+      <div class="stats" id="stats"><span>—</span></div>
+      <div class="hint">Spread = how far the measured anchors ranged before alignment. Lower after alignment is better.</div>
+    </div>
+    <div class="card support">
+      <h2>Support this project</h2>
+      <p><strong>Free. No account, no upsell.</strong> If FrameMint saved you time, send ¥1 (or any amount) — entirely optional.</p>
+      <img src="support/wechat-tip.jpg" alt="WeChat tip QR">
+      <p>Owner: <strong>fsy1sfas</strong> · <a href="https://github.com/fsy1sfas/FrameMint" style="color:var(--accent)">source on GitHub</a></p>
+      <p>If the QR does not scan, reopen this page in a browser and scan the screen with WeChat.</p>
+    </div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
