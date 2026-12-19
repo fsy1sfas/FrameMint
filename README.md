@@ -57,8 +57,14 @@ The CLI uses exactly the same algorithm as the web app:
 - Transparent frames with very faint pixels (alpha 1–8) are ignored by default; raise/lower the threshold if your art has soft glows.
 - The web app never uploads your images; the tip QR is just a static image.
 
-## About / tip
+## Support (optional)
 
-Built by fsy1sfas. Free to use. If it saves you time, optional tips via WeChat or Alipay are welcome — see the QR codes in the app or [pay.html](pay.html). Never required.
+Built by fsy1sfas. Free to use — no login, no account, no feature is locked. If FrameMint saves you time, a voluntary tip (any amount) is welcome and entirely optional:
+
+| WeChat 赞赏码 | Alipay 收款码 |
+|:---:|:---:|
+| <img src="support/wechat-tip-crop.jpg" width="240" alt="WeChat tip QR"> | <img src="support/alipay-tip.png" width="240" alt="Alipay tip QR"> |
+
+Or open [pay.html](pay.html) on your phone and scan from the screen. Tips are personal transfers, not a purchase — all features stay free either way.
 
 MIT License.
