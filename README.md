@@ -2,6 +2,8 @@
 
 **Fix foot-drift and jitter in sliced sprite frames — offline, in your browser.**
 
+中文说明：[README.zh-CN.md](README.zh-CN.md)
+
 When you slice a sprite sheet (or generate animation frames with an image model), the character's feet often sit at a different height in every frame. Played back, the walk cycle bounces or sinks into the floor. FrameMint measures the visible content of each frame, aligns a chosen anchor (bottom-center by default) across the whole set, and exports aligned PNGs on a shared canvas — with no install, no upload, no server.
 
 ![Before / after](assets/demo-before-after.gif)
