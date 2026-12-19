@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Sprite Sheet Packer — FrameMint companion</title>
+<meta name="description" content="Sprite Sheet Packer — free, local browser tool that packs PNG frames into a single sprite sheet with rows/columns and padding. No upload, no install. Companion to FrameMint.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sprite Sheet Packer — FrameMint companion">
+<meta property="og:description" content="Pack PNG frames into one sprite sheet in your browser, 100% local.">
+<meta property="og:image" content="https://fsy1sfas.github.io/FrameMint/assets/screenshot.png">
+<meta property="og:url" content="https://fsy1sfas.github.io/FrameMint/packer.html">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg: #0e1116; --panel: #161b22; --panel2: #1c2330; --line: #2b3442;
+    --text: #e6edf3; --muted: #8b98a9; --accent: #58c4dd; --good: #3fb950; --bad: #f85149; --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; display: flex; flex-direction: column; min-height: 100vh; }
+  header { padding: 14px 20px 10px; border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 18px; letter-spacing: .3px; }
+  header h1 span { color: var(--accent); }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+  header a { color: var(--accent); text-decoration: none; }
+  main { flex: 1; display: grid; grid-template-columns: 300px 1fr 300px; min-height: 0; }
+  section.col { padding: 14px; overflow: auto; min-height: 0; }
+  section.col.left { border-right: 1px solid var(--line); }
+  section.col.right { border-left: 1px solid var(--line); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; }
+  .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+  label.field { display: block; margin-bottom: 8px; font-size: 12px; color: var(--muted); }
+  label.field input { width: 100%; margin-top: 3px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; font: inherit; cursor: pointer; width: 100%; margin-bottom: 6px; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #071016; border-color: var(--accent); font-weight: 600; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  input[type=number] { width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; }
+  canvas { image-rendering: pixelated; display: block; border-radius: 8px; background: #0a0d11; border: 1px solid var(--line); max-width: 100%; margin: 0 auto; }
+  .status { min-height: 1.5em; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .status.good { color: var(--good); } .status.bad { color: var(--bad); }
+  .hint { color: var(--muted); font-size: 11px; margin-top: 6px; line-height: 1.45; }
+  .support { text-align: center; }
+  .support img { width: 100%; max-width: 220px; border-radius: 8px; border: 1px solid var(--line); display: block; margin: 8px auto; }
+  .support p { color: var(--muted); font-size: 11px; margin: 4px 0 0; }
+  .stage { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .meta { width: 100%; display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+  @media (max-width: 1000px) {
+    main { grid-template-columns: 1fr; }
+    section.col.left, section.col.right { border: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sprite Sheet <span>Packer</span></h1>
+  <p>Pack PNG frames into one sprite sheet — rows / columns / padding, 100% local.</p>
+  <p style="margin-top:2px">把单帧 PNG 拼回精灵表 · <a href="index.html">← FrameMint 帧对齐</a> · <a href="slicer.html">Sprite Sheet Slicer</a> · <a href="gif2frames.html">GIF 拆帧</a> · <a href="pay.html">支持作者</a></p>
+</header>
+<main>
+  <section class="col left">
+    <div class="card">
+      <h2>1 · Frames</h2>
+      <label class="field">Frame PNGs (multiple)
+        <input id="frameInput" type="file" accept="image/png,image/*" multiple>
+      </label>
+      <button id="demoBtn" type="button">Try the 8 demo frames · 载入示例</button>
+      <p class="hint">Frames are packed in filename order (natural sort). Nothing is uploaded.</p>
+      <div id="loadStatus" class="status"></div>
+    </div>
+    <div class="card">
+      <h2>2 · Layout</h2>
+      <div class="row">
+        <label class="field">Columns<input id="cols" type="number" min="1" value="4"></label>
+        <label class="field">Padding (px)<input id="padding" type="number" min="0" value="0"></label>
+      </div>
+      <button id="redrawBtn" type="button">Update preview</button>
+      <p class="hint">Rows are computed from the frame count and columns. Cells use the largest frame size.</p>
+    </div>
+    <div class="card">
+      <h2>3 · Export</h2>
+      <button id="exportBtn" type="button" class="primary" disabled>Download sprite sheet PNG</button>
+      <div id="exportStatus" class="status"></div>
+    </div>
+  </section>
+  <section class="col">
+    <div class="card stage">
+      <div class="meta"><span id="meta">No frames loaded</span><span>Sheet preview</span></div>
+      <canvas id="preview" width="512" height="256"></canvas>
+      <p class="hint">After packing, use the <a href="slicer.html" style="color:var(--accent)">Slicer</a> to cut it again or load the sheet in an engine.</p>
+    </div>
+  </section>
+  <section class="col right">
+    <div class="card support">
+      <h2>Support (optional)</h2>
+      <p>Free to use, all features unlocked. If it saves you time, a voluntary tip is welcome:</p>
+      <img src="support/wechat-tip-crop.jpg" alt="WeChat tip QR" width="220">
+      <img src="support/alipay-tip.png" alt="Alipay tip QR" width="220">
+      <p>WeChat 赞赏码 / Alipay 收款码 · <a href="pay.html" style="color:var(--accent)">full-size QR page</a></p>
+    </div>
+  </section>
+</main>
+<script src="assets/demo-frames.js"></script>
+<script src="packer.js"></script>
+</body>
+</html>

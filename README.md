@@ -41,6 +41,7 @@ The CLI uses exactly the same algorithm as the web app:
 | `index.html`, `app.js` | The offline web app (single page, no dependencies). |
 | `slicer.html`, `slicer.js` | Companion **Sprite Sheet Slicer**: cut a sprite sheet into a grid of PNG frames and download a ZIP — also 100% offline. |
 | `gif2frames.html`, `gif2frames.js` | Companion **GIF Frame Extractor**: decode an animated GIF and download every frame as PNG (Chromium WebCodecs) — 100% local. |
+| `packer.html`, `packer.js` | Companion **Sprite Sheet Packer**: pack PNG frames into one sprite sheet (columns / padding) and download PNG — 100% local. |
 | `framemint.py` | Command-line aligner with the same logic. |
 | `tests/make_demo.py` | Generates 8 synthetic jittered frames + before/after sheets. |
 | `tests/test_web.py` | End-to-end browser test (Playwright + Edge): load, align, ZIP export, preview export. |
