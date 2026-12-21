@@ -1,10 +1,12 @@
 # FrameMint
 
-**对齐切片精灵帧，修掉走路动画的脚底抖动** —— 纯本地浏览器工具，零安装、零上传。
+**[打开 FrameMint](https://fsy1sfas.github.io/FrameMint/)**，在浏览器里对齐角色脚底，修正走路动画的上下抖动。图片只在本地处理。
 
 当你把一张精灵表切成单帧（或用 AI 生成动画帧）后，角色的脚底常常在每一帧里高度不同。直接播放就会一上一下、像在蹦迪。FrameMint 会自动测量每张帧的可见内容框，把选定的锚点（默认是脚底中心）对齐到同一位置，再输出尺寸统一的 PNG。
 
 ![对齐前后对比](assets/demo-before-after.gif)
+
+**[在线对齐](https://fsy1sfas.github.io/FrameMint/)**　·　[切分精灵图](https://fsy1sfas.github.io/FrameMint/slicer.html)　·　[打包精灵图](https://fsy1sfas.github.io/FrameMint/packer.html)　·　[提取 GIF 帧](https://fsy1sfas.github.io/FrameMint/gif2frames.html)　·　[离线下载](https://github.com/fsy1sfas/FrameMint/releases/latest)
 
 ## 立即使用
 

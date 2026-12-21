@@ -2,11 +2,13 @@
 
 **Fix foot-drift and jitter in sliced sprite frames — offline, in your browser.**
 
-中文说明：[README.zh-CN.md](README.zh-CN.md)
+**[Open FrameMint](https://fsy1sfas.github.io/FrameMint/)** · [中文使用说明](README.zh-CN.md) · [Offline ZIP](https://github.com/fsy1sfas/FrameMint/releases/latest)
 
-When you slice a sprite sheet (or generate animation frames with an image model), the character's feet often sit at a different height in every frame. Played back, the walk cycle bounces or sinks into the floor. FrameMint measures the visible content of each frame, aligns a chosen anchor (bottom-center by default) across the whole set, and exports aligned PNGs on a shared canvas — with no install, no upload, no server.
+[Slice a sheet](https://fsy1sfas.github.io/FrameMint/slicer.html) → [Align the frames](https://fsy1sfas.github.io/FrameMint/) → [Pack a new sheet](https://fsy1sfas.github.io/FrameMint/packer.html) · [Extract a GIF](https://fsy1sfas.github.io/FrameMint/gif2frames.html)
 
-![Before / after](assets/demo-before-after.gif)
+When a walk cycle bounces, check the baseline. FrameMint lines up the bottom of each sprite on a shared canvas and exports the corrected PNGs. Your files stay on your device.
+
+[![Before and after aligning a walk cycle](assets/demo-before-after.gif)](https://fsy1sfas.github.io/FrameMint/)
 
 ## Try it
 
